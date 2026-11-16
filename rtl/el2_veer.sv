@@ -113,9 +113,7 @@ import el2_pkg::*;
    output logic                  ic_rd_en,
 
    output logic [pt.ICACHE_BANKS_WAY-1:0][70:0]               ic_wr_data,         // Data to fill to the Icache. With ECC
-   input  logic [141:0]              ic_rd_data ,              // Raw way-muxed 142-bit ECC-protected word pair. F2 stage.
-   input  logic [1:0]                ic_rd_addr_lo,            // F2-aligned ic_rw_addr_ff[2:1] for core-side rotate
-   input  logic [pt.ICACHE_BANKS_WAY-1:0] ic_rd_bank_check_en, // Per-bank ECC check enable for core-side decode
+   input  logic [141:0]              ic_rd_data ,              // Raw way-muxed 142-bit ECC-protected word pair, physical bank order {bank1, bank0}. F2 stage.
    input  logic [70:0]               ic_debug_rd_data ,        // Data read from Icache. 2x64bits + parity bits. F2 stage. With ECC
    input  logic [25:0]               ictag_debug_rd_data,// Debug icache tag.
    output logic [70:0]               ic_debug_wr_data,   // Debug wr cache.
@@ -457,6 +455,23 @@ import el2_pkg::*;
    // Register file
    el2_regfile_if.veer_rf_src regfile,
 `endif
+`ifdef RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
+   input  el2_mubi_pkg::el2_mubi_t recovery_gpr_en,     // Enable the GPR state recovery
+   input  logic                    recovery_gpr_wen,    // GPR recovery backdoor write enable
+   input  logic [ 4:0]             recovery_gpr_wraddr, // GPR recovery backdoor write address
+   input  logic [31:0]             recovery_gpr_wrdata, // GPR recovery backdoor write data
+   input  logic [ 4:0]             recovery_gpr_rdaddr, // GPR recovery backdoor read address
+   output logic [31:0]             recovery_gpr_rddata, // GPR recovery backdoor read data
+
+   input  el2_mubi_pkg::el2_mubi_t recovery_csr_en,     // Enable the CSR state recovery backdoor
+   input  logic                    recovery_csr_wen,    // CSR recovery backdoor write enable
+   input  logic [11:0]             recovery_csr_wraddr, // CSR recovery backdoor write address
+   input  logic [31:0]             recovery_csr_wrdata, // CSR recovery backdoor write data
+   input  logic [11:0]             recovery_csr_rdaddr, // CSR recovery backdoor read address
+   output logic [31:0]             recovery_csr_rddata, // CSR recovery backdoor read data
+
+   output logic [31:1]             dec_tlu_npc,         // Next state of the PC register
+`endif
 
    input logic [pt.PIC_TOTAL_INT:1]           extintsrc_req,
    input logic                   timer_int,
@@ -467,8 +482,7 @@ import el2_pkg::*;
    /*pragma coverage on*/
 );
 
-
-
+   logic reset_delayed;
 
    logic [63:0]                  hwdata_nc;
    //----------------------------------------------------------------------
