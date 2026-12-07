@@ -3,7 +3,7 @@ upstream:
   type: "standalone"
   repo: https://github.com/chipsalliance/Cores-VeeR-EL2
   branch: main
-  commit: 3c04a349626c2d36acc4d962b78d0211ea3b7b6d
+  commit: 608a391058a49bde3e7d9bc5b4281e0cd26ba8e6
 import:
   rtl:
     - path: "design"
