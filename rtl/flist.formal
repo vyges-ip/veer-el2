@@ -1,5 +1,4 @@
 #-*-dotf-*-
-
 $RV_ROOT/design/include/el2_def.sv
 
 +incdir+$RV_ROOT/design/lib
